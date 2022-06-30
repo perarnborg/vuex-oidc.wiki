@@ -90,6 +90,16 @@ export default new Vuex.Store({
 })
 ```
 
+When the tokens expire the access_token, id_token and user will be cleared from the store. If you would like to keep the user profile you can add `removeUserWhenTokensExpire: false` as a storeSetting.
+
+```js
+export default new Vuex.Store({
+  modules: {
+    oidcStore: vuexOidcCreateStoreModule(oidcSettings, { namespaced: true, removeUserWhenTokensExpire: false })
+  }
+})
+```
+
 ### 3) Setup route for Open id callback
 
 Create a callback component. The component will be rendered during the time that the callback is made, so feel free to add any loader/spinner if you want.
