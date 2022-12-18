@@ -15,9 +15,9 @@ To install the package (and it's peer dependency) run:
 npm install oidc-client-ts vuex-oidc --save
 ```
 
-For reference, there is [an example](https://github.com/perarnborg/vuex-oidc-example) of a working implementation. This example currently uses v3, and will be updated soon.
+For reference, there is [an example](https://github.com/perarnborg/vuex-oidc-example) of a working implementation. 
 
-There is also [an example](https://github.com/perarnborg/vuex-oidc-example-nuxt) of how to implement vuex-oidc with Nuxt SPA mode. Nuxt Universal mode is currently not supported.
+There is also [an example](https://github.com/perarnborg/vuex-oidc-example-nuxt) of how to implement vuex-oidc with Nuxt SPA mode. Nuxt Universal mode is currently not supported. The nuxt example is not updated to v4 of vuex-oidc.
 
 ## How to implement vuex-oidc
 
