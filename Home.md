@@ -1,13 +1,21 @@
 # vuex-oidc documentation
 
-The library is available as an [npm package](https://www.npmjs.com/package/vuex-oidc). oidc-client is a peer dependency.
+> :warning: **Breaking changes**: vuex-oidc v4 introduces some breaking changes.
+>
+> * oidc-client-ts instead of oidc-client is now a required peer dependency
+> * The Implicit Flow is no longer supported, Authorization Code Flow with PKCE is the only supported OAuth flow type
+> * `vuexOidcProcessSilentSignInCallback`, which previously took no arguments, now needs the oidcSettings as an argument.
+>
+> If you want to use the implicit flow, check out the [docs for v3](https://github.com/perarnborg/vuex-oidc/wiki/v3).
+
+The library is available as an [npm package](https://www.npmjs.com/package/vuex-oidc). oidc-client-ts is a peer dependency.
 To install the package (and it's peer dependency) run:
 
 ```bash
-npm install oidc-client vuex-oidc --save
+npm install oidc-client-ts vuex-oidc --save
 ```
 
-For reference, there is [an example](https://github.com/perarnborg/vuex-oidc-example) of a working implementation.
+For reference, there is [an example](https://github.com/perarnborg/vuex-oidc-example) of a working implementation. This example currently uses v3, and will be updated soon.
 
 There is also [an example](https://github.com/perarnborg/vuex-oidc-example-nuxt) of how to implement vuex-oidc with Nuxt SPA mode. Nuxt Universal mode is currently not supported.
 
@@ -22,15 +30,15 @@ export const oidcSettings = {
   authority: 'https://your_oidc_authority',
   clientId: 'your_client_id',
   redirectUri: 'http://localhost:1337/oidc-callback',
-  responseType: 'id_token token',
+  responseType: 'code',
   scope: 'openid profile'
 }
 
 ```
 
-Check out [documentation for oidc-client](https://github.com/IdentityModel/oidc-client-js/wiki) to see all options. In addition to the options in oidc-client there is also an option to turn off automatical signin on public routes. See more about this in the section about silent signin.
+Check out [documentation for oidc-client-ts](https://authts.github.io/oidc-client-ts/) to see all options. In addition to the options in oidc-client-ts there is also an option to turn off automatical signin on public routes. See more about this in the section about silent signin.
 
-A note on the settings: oidc-client uses snake_case for some options and camelCase for others. With vuex-oidc you can use camelCase for all of the options. Or if you want you can use snake_case for the ones that are snake_cased in oidc-client (e.g. redirect_uri).
+A note on the settings: oidc-client-ts uses snake_case for some options and camelCase for others. With vuex-oidc you can use camelCase for all of the options. Or if you want you can use snake_case for the ones that are snake_cased in oidc-client-ts (e.g. redirect_uri).
 
 ### 2) Setup vuex
 
@@ -346,7 +354,7 @@ vuexOidc.vuexOidcCreateStoreModule(oidcConfig, { isPublicRoute: (route) => route
 export const oidcSettings = {
   ...youOidcOtherSettings,
   silentRedirectUri: 'http://localhost:1337/oidc-silent-renew.html',
-  automaticSilentRenew: true, // If true oidc-client will try to renew your token when it is about to expire
+  automaticSilentRenew: true, // If true oidc-client-ts will try to renew your token when it is about to expire
   automaticSilentSignin: true // If true vuex-oidc will try to silently signin unauthenticated users on public routes. Defaults to true
 }
 ```
@@ -356,12 +364,16 @@ You have to make sure that you have an endpoint that matches the silentRedirectU
 ```js
 import { vuexOidcProcessSilentSignInCallback } from 'vuex-oidc'
 
-vuexOidcProcessSilentSignInCallback()
+import { oidcSettings } from './config/oidc'
+
+vuexOidcProcessSilentSignInCallback(oidcSettings)
 ```
 
-### 10) Optional: setup oidc-client event listeners
+> `oidcSettins` is required as an argument to `vuexOidcProcessSilentSignInCallback` from v4.
 
-oidc-client has an [events api](https://github.com/IdentityModel/oidc-client-js/wiki#events) that you can choose to implement by passing a third argument into vuexOidcCreateStoreModule
+### 10) Optional: setup oidc-client-ts event listeners
+
+oidc-client-ts has an [events api](https://authts.github.io/oidc-client-ts/classes/UserManagerEvents.html) that you can choose to implement by passing a third argument into vuexOidcCreateStoreModule
 
 ```js
 // https://github.com/perarnborg/vuex-oidc-example/blob/master/src/store.js
@@ -397,7 +409,7 @@ export default new Vuex.Store({
 })
 ```
 
-The events oidcError and automaticSilentRenewError are not from `oidc-client`, but are implemented in `vuex-oidc`.
+The events oidcError and automaticSilentRenewError are not from `oidc-client-ts`, but are implemented in `vuex-oidc`.
 
 If you want to listen to the events from inside your application the events can also be dispatched in the browser as custom events by vuex-oidc (prefixed with `vuexoidc:`). If you want this you pass `dispatchEventsOnWindow: true` as a storeSetting (second argument to the vuexOidcCreateStoreModule function).
 
@@ -419,7 +431,7 @@ export default new Vuex.Store({
 
 
 // https://github.com/perarnborg/vuex-oidc-example/tree/master/src/App.vue
-// How to listen to oidc-client events on window
+// How to listen to oidc-client-ts events on window
 
 export default {
   name: 'App',
@@ -469,7 +481,7 @@ export default {
       'authenticateOidc', // Authenticates with redirect to sign in if not signed in
       'oidcSignInCallback', // Handles callback from authentication redirect. Has an optional url parameter
       'authenticateOidcSilent', // Authenticates if signed in. No redirect is made if not signed in
-      'getOidcUser', // Get user from oidc-client storage and update it in vuex store. Returns a promise
+      'getOidcUser', // Get user from oidc-client-ts storage and update it in vuex store. Returns a promise
       'signOutOidc', // Signs out user in open id provider
       'signOutOidcSilent', // Signs out user in open id provider using a hidden iframe
       'removeOidcUser' // Signs out user in vuex and browser storage, but not in open id provider
