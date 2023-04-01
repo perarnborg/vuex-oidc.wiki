@@ -28,8 +28,8 @@ There is also [an example](https://github.com/perarnborg/vuex-oidc-example-nuxt)
 
 export const oidcSettings = {
   authority: 'https://your_oidc_authority',
-  clientId: 'your_client_id',
-  redirectUri: 'http://localhost:1337/oidc-callback',
+  clientId: 'your_client_id', // client_id if you use typescript, see note below
+  redirectUri: 'http://localhost:1337/oidc-callback', // client_id if you use typescript, see note below
   responseType: 'code',
   scope: 'openid profile'
 }
@@ -38,7 +38,9 @@ export const oidcSettings = {
 
 Check out [documentation for oidc-client-ts](https://authts.github.io/oidc-client-ts/) to see all options. In addition to the options in oidc-client-ts there is also an option to turn off automatical signin on public routes. See more about this in the section about silent signin.
 
-A note on the settings: oidc-client-ts uses snake_case for some options and camelCase for others. With vuex-oidc you can use camelCase for all of the options. Or if you want you can use snake_case for the ones that are snake_cased in oidc-client-ts (e.g. redirect_uri).
+A NOTE on the settings: oidc-client-ts uses snake_case for some options and camelCase for others. With vuex-oidc you can use camelCase for all of the options. Or if you want you can use snake_case for the ones that are snake_cased in oidc-client-ts (e.g. redirect_uri).
+
+Extra NOTE for typescript users: when using ts the settings clientId and redirectUri need to be set in snake case (client_id and redirect_uri) since these are required in the oidc-client-ts interface.
 
 ### 2) Setup vuex
 
